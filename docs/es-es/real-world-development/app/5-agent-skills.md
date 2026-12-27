@@ -1,105 +1,110 @@
 ---
-title: "Lección 5 - Personalizar y utilizar una habilidad quality-checks"
-description: "Explora la habilidad quality-checks existente, personaliza el formato de su informe y utilízala para validar el filtrado."
+title: "Lección 5: Personalizar y usar una skill quality-checks"
+description: "Explora la skill quality-checks existente, personaliza el formato del informe y úsala para validar el filtrado."
 authors:
   - geektrainer
 lastUpdated: 2026-09-29
 ---
 
-Escribir código implica mucho más que limitarse a escribirlo. Hemos podido validar manualmente que funciona y hemos utilizado archivos de instrucciones para garantizar que sigue nuestros estándares. Pero ¿qué ocurre con las pruebas, lint y el resto de las tareas de integración continua (CI)?
+Programar no consiste solo en escribir código. Ya hemos comprobado manualmente que el código funciona y hemos usado archivos de instrucciones para que siga nuestros estándares. ¿Y las pruebas, lint y el resto de tareas de integración continua (CI)?
 
-Para este tipo de tareas, las **habilidades de agente** son la mejor opción. Las habilidades ayudan a Copilot a comprender cómo ejecutar correctamente operaciones como estas.
+Para este tipo de tareas, las **skills de agente** son la opción adecuada. Ayudan a Copilot a entender cómo realizar correctamente operaciones como estas.
 
 En esta lección:
 
-- explorarás la habilidad `quality-checks` existente.
-- personalizarás el formato de sus resultados.
-- ejecutarás la habilidad y revisarás su salida.
+- explorarás la skill `quality-checks` existente.
+- personalizarás el formato de los resultados.
+- volverás a cargar la skill y la ejecutarás.
 
 ## Escenario
 
-Tailspin Toys utiliza la habilidad `quality-checks` para las pruebas unitarias, lint y las comprobaciones de tipos. El equipo quiere mejorar el informe para facilitar la lectura de los resultados.
+Tailspin Toys usa la skill `quality-checks` para las pruebas unitarias, lint y las comprobaciones de tipos. El equipo quiere mejorar el informe para que los resultados sean más fáciles de leer.
 
 ## Instrucciones, scripts y recursos
 
-Las habilidades de agente reúnen instrucciones de tareas reutilizables, scripts ejecutables y recursos de apoyo que un agente carga cuando los necesita. En esencia, son una carpeta con el nombre de la habilidad y un archivo Markdown llamado `SKILL.md`. Este archivo contiene frontmatter con un nombre y una descripción que definen la habilidad, una introducción sobre lo que hace e indicaciones sobre cuándo debe invocarse. La carpeta también puede contener subcarpetas con scripts y otros recursos que utilizará la habilidad.
+Las skills de agente agrupan instrucciones reutilizables para tareas, scripts ejecutables y recursos de apoyo que el agente carga cuando los necesita. Básicamente, son una carpeta con el nombre de la skill que contiene un archivo Markdown llamado `SKILL.md`. Este archivo incluye frontmatter con el nombre y la descripción de la skill, una descripción general de su función y pautas sobre cuándo debe utilizarse. La carpeta también puede contener subcarpetas con scripts y otros recursos.
 
 > [!NOTE]
-> Una habilidad no necesita carpetas ni archivos adicionales. En nuestro ejemplo, la habilidad ejecutará comandos `npm` para iniciar las pruebas y los linters, así que no necesitamos archivos auxiliares.
+> Una skill no necesita carpetas ni archivos adicionales. La skill `quality-checks` de Tailspin Toys solo contiene `SKILL.md`, porque utiliza los comandos existentes del proyecto.
 
-Las habilidades pueden residir en la carpeta `.github/skills` de un proyecto para convertirse en un recurso del repositorio que el resto del equipo pueda compartir y reutilizar, o en la carpeta raíz de Copilot, que suele ser `~/.copilot/skills`.
+Las skills pueden estar en `.github/skills` para que sean recursos compartidos y reutilizables del repositorio, o en la carpeta de skills del usuario `~/.copilot/skills`.
 
-## Explorar la habilidad
+## Explora la skill
 
-1. Si todavía no tienes abierto un lienzo **Files**, selecciona **+** en el panel de revisión y, después, **File**.
-2. Busca `.github/skills/quality-checks/SKILL.md`.
-3. Lee `name` y `description` al principio. Observa que la descripción ayuda a Copilot a comprender cuándo debe invocar la habilidad.
-4. Lee las instrucciones y observa cómo orientan a Copilot durante el proceso de pruebas y lint.
+Vamos a explorar la skill que creó el equipo de Tailspin Toys para ejecutar pruebas unitarias, lint y comprobaciones de tipos. Se llama `quality-checks`.
 
-## Ejecutar la habilidad antes de realizar un cambio
+1. Vuelve al codespace. En el editor de Codespaces, abre `.github/skills/quality-checks/SKILL.md`.
+2. Lee los campos `name` y `description` del principio. La descripción ayuda a Copilot a decidir cuándo utilizar la skill.
+3. Lee las instrucciones y observa cómo orientan a Copilot durante las pruebas y la comprobación de lint.
+4. Fíjate en que la skill todavía no incluye una sección **Results output formatting**.
 
-Las habilidades se pueden invocar directamente mediante un comando con barra diagonal (`/`) o con lenguaje natural. Pidamos a Copilot que ejecute las tres comprobaciones de la habilidad.
+## Ejecuta la skill antes de hacer cambios
 
-1. Selecciona el modo **Interactive** en el menú desplegable para confirmar que Copilot lo utiliza.
-2. Utiliza la indicación siguiente para invocar la habilidad:
+Puedes invocar skills directamente desde Copilot CLI o pedirlas con lenguaje natural. Vamos a pedir a Copilot que ejecute sus tres comprobaciones.
 
-    ```plaintext
-    Run the quality-checks skill for unit tests, lint, and type checks.
-    ```
+1. Vuelve a la conversación de filtrado en modo Interactive.
+2. Envía este prompt:
 
-3. Observa el informe final.
-
-## Personalizar el informe
-
-Queremos un informe mejor que indique qué se ha ejecutado, si ha tenido éxito y qué han comunicado realmente las herramientas. Actualicemos la habilidad para generar ese informe.
-
-1. Vuelve al lienzo **Files**.
-2. Si aún no está abierto, abre `.github/skills/quality-checks/SKILL.md`.
-3. Añade la siguiente sección al final del archivo:
-
-    ```markdown
-    ## Results output formatting
-
-    Upon completion, report each command that ran and whether it passed, failed, or was blocked. Include test counts, durations, errors, warnings, and other metrics only when the tool reports them. Identify the next action for any failure or blocker, and never describe a skipped or incomplete check as passed.
-    ```
-
-El archivo se guardará automáticamente.
-
-## Ejecutar la habilidad actualizada
-
-Una vez realizado el cambio, veamos cómo funciona. Utilizaremos exactamente la misma indicación que antes.
-
-1. Selecciona el modo **Interactive** en el menú desplegable para confirmar que Copilot lo utiliza.
-2. Utiliza la indicación siguiente para invocar la habilidad:
-
-    ```plaintext
-    Run the quality-checks skill for unit tests, lint, and type checks.
-    ```
+   ```plaintext
+   Run the quality-checks skill for unit tests, lint, and type checks.
+   ```
 
 3. Observa el informe final.
 
-## Resumen y pasos siguientes
+## Personaliza el informe
 
-Has personalizado y utilizado una habilidad de agente existente. En esta lección:
+Queremos mejorar el informe para que indique qué se ejecutó, si se superó y qué resultados proporcionaron realmente las herramientas. Vamos a actualizar la skill.
 
-- has explorado la habilidad `quality-checks` para las pruebas unitarias, lint y las comprobaciones de tipos.
+1. Vuelve a `.github/skills/quality-checks/SKILL.md`.
+2. Añade esta sección al final del archivo:
+
+   ```markdown
+   ## Results output formatting
+
+   Upon completion, report each command that ran and whether it passed, failed, or was blocked. Include test counts, durations, errors, warnings, and other metrics only when the tool reports them. Identify the next action for any failure or blocker, and never describe a skipped or incomplete check as passed.
+   ```
+
+3. El archivo se guarda automáticamente.
+
+## Ejecuta la skill actualizada
+
+Ahora veremos cómo funciona el cambio. Copilot CLI puede volver a cargar las skills editadas sin reiniciar la conversación.
+
+1. Escribe:
+
+   ```plaintext
+   /skills reload
+   ```
+
+2. Envía exactamente el mismo prompt que antes:
+
+   ```plaintext
+   Run the quality-checks skill for unit tests, lint, and type checks.
+   ```
+
+3. Observa el informe final y compáralo con el primero.
+
+## Resumen y siguientes pasos
+
+Has personalizado y utilizado una skill de agente existente. En esta lección:
+
+- has explorado la skill `quality-checks` para las pruebas unitarias, lint y las comprobaciones de tipos.
 - has personalizado el formato de sus resultados.
-- has ejecutado la habilidad y revisado su salida.
+- has vuelto a cargar y ejecutado la skill.
 
-Este cambio acompañará al filtrado en la PR de la funcionalidad. A continuación, permitirás que Copilot interactúe directamente con el sitio [mediante el servidor MCP de Playwright][next-lesson].
+Este cambio acompañará al filtrado en el PR de la función. A continuación, permitirás que Copilot interactúe directamente con el sitio [mediante el servidor Playwright MCP][next-lesson].
 
-## Más ejemplos de habilidades
+## Más ejemplos de skills
 
-Estos ejemplos de la comunidad son referencias, no tareas adicionales. Revisa sus requisitos previos y su comportamiento antes de adoptarlos:
+Estos ejemplos de la comunidad son referencias, no tareas adicionales:
 
-- [Especificación de Agent Skills][skill-spec].
-- [Flujo de contribución: `make-repo-contribution`][contribution-example].
-- [Documentos de requisitos: `prd`][prd-example].
-- [Diagramas y un script de exportación incluido: `drawio`][drawio-example].
-- [Pruebas de navegador: `webapp-testing`][browser-example].
+- [Especificación de Agent Skills][skill-spec]
+- [Flujo de contribución: `make-repo-contribution`][contribution-example]
+- [Documentos de requisitos: `prd`][prd-example]
+- [Diagramas y un script de exportación incluido: `drawio`][drawio-example]
+- [Pruebas del navegador: `webapp-testing`][browser-example]
 
-El ejemplo de contribución original se llama `make-repo-contribution`; las plantillas antiguas de Tailspin utilizaban otro nombre, `make-contribution`. Este taller no depende de ninguna de esas habilidades de contribución.
-
+[previous-lesson]: ../4-custom-instructions/
 [next-lesson]: ../6-mcp-playwright/
 [skill-spec]: https://agentskills.io/specification
 [contribution-example]: https://github.com/github/awesome-copilot/tree/main/skills/make-repo-contribution
